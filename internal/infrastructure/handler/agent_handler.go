@@ -36,17 +36,6 @@ func (handler *agentHandler) RegisterRoutes(router *gin.Engine) {
 // @Failure      500  {object}  ErrorResponse  "INTERNAL_ERROR | LLM_ERROR"
 // @Router       /v1/agent/invoke [post]
 func (handler *agentHandler) runAgent(ctx *gin.Context) {
-	requestID := ctx.GetHeader(contracts.HeaderRequestID)
-	if requestID == "" {
-		ctx.Error(NewHttpError(
-			apperrors.NewAppError(
-				http.StatusText(http.StatusBadRequest),
-				"X-Request-ID header is required",
-				nil,
-			), http.StatusBadRequest))
-		return
-	}
-
 	idempotencyKey := ctx.GetHeader(contracts.HeaderIdempotencyKey)
 	if idempotencyKey == "" {
 		ctx.Error(NewHttpError(
@@ -65,16 +54,6 @@ func (handler *agentHandler) runAgent(ctx *gin.Context) {
 				http.StatusText(http.StatusBadRequest),
 				"invalid request body",
 				err,
-			), http.StatusBadRequest))
-		return
-	}
-
-	if !req.IsValid() {
-		ctx.Error(NewHttpError(
-			apperrors.NewAppError(
-				http.StatusText(http.StatusBadRequest),
-				"sub and groups are required in context",
-				nil,
 			), http.StatusBadRequest))
 		return
 	}
