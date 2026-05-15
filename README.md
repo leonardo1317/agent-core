@@ -93,7 +93,6 @@ Applications receive them and use what they need — nothing is enforced at the 
 |---|---|---|
 | `X-Request-ID` | Platform | Technical traceability per network attempt |
 | `X-Sub` | API Gateway (from JWT) | User identifier |
-| `X-Groups` | API Gateway (from JWT) | User roles — used by the Capability Resolver |
 | `X-Tenant-ID` | API Gateway (from JWT) | Tenant identifier (optional, multi-tenant only) |
 
 #### Idempotency-Key

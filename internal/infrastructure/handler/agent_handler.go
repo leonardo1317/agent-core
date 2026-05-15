@@ -1,8 +1,8 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/leonardo1317/agent-core/internal/application/usecase"
@@ -11,14 +11,14 @@ import (
 )
 
 type agentHandler struct {
-	resolveCapabilities usecase.ResolveCapabilities
+	resolveTools usecase.ResolveTools
 }
 
 func NewAgentHandler(
-resolveCapabilities usecase.ResolveCapabilities,
+resolveTools usecase.ResolveTools,
 ) BaseHandler {
 	return &agentHandler{
-		resolveCapabilities: resolveCapabilities,
+		resolveTools: resolveTools,
 	}
 }
 
@@ -45,7 +45,8 @@ func (handler *agentHandler) RegisterRoutes(router *gin.Engine) {
 // @Failure      500  {object}  ErrorResponse  "INTERNAL_ERROR | LLM_ERROR"
 // @Router       /v1/agent/invoke [post]
 func (handler *agentHandler) runAgent(ctx *gin.Context) {
-    userGroups := handler.parseGroups(ctx.GetHeader(contracts.HeaderGroups)) 
+	tenantID := ctx.GetHeader(contracts.HeaderTenantID)
+	userID := ctx.GetHeader(contracts.HeaderSud)
 	idempotencyKey := ctx.GetHeader(contracts.HeaderIdempotencyKey)
 	if idempotencyKey == "" {
 		ctx.Error(NewHttpError(
@@ -68,14 +69,8 @@ func (handler *agentHandler) runAgent(ctx *gin.Context) {
 		return
 	}
 
-	handler.resolveCapabilities.Execute(ctx, userGroups)
+	tools,_ := handler.resolveTools.Execute(ctx, tenantID, userID)
+	fmt.Println("tools: ", tools)
 
 	ctx.JSON(http.StatusOK, req)	
-}
-
-func (handler *agentHandler) parseGroups(groups string) []string {
-	if groups == "" {
-		return []string{}
-	}
-	return strings.Split(groups, ",")
 }

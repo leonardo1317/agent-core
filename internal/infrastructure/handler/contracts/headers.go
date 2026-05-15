@@ -1,6 +1,7 @@
 package contracts
 
 const (
+	HeaderTenantID	     = "X-Tenant-ID"
 	HeaderSud	         = "X-Sub"
 	HeaderGroups         = "X-Groups"
 	HeaderRequestID      = "X-Request-ID"
